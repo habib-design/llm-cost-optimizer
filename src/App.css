@@ -1,0 +1,218 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f7f8fa;
+  color: #18231f;
+  font-family: Inter, Arial, sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.app {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 0 28px 70px;
+}
+
+.topbar {
+  height: 76px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e7eae8;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #18231f;
+  text-decoration: none;
+  font-weight: 750;
+  font-size: 19px;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: white;
+  background: #167b58;
+}
+
+.header-label,
+.eyebrow,
+.step-label {
+  color: #16815b;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.2px;
+}
+
+.intro {
+  max-width: 650px;
+  padding: 65px 0 45px;
+}
+
+.intro h1 {
+  margin: 15px 0;
+  font-size: clamp(36px, 6vw, 54px);
+  line-height: 1.12;
+  letter-spacing: -2px;
+}
+
+.intro p,
+.section-heading p {
+  color: #68736e;
+  line-height: 1.7;
+}
+
+.workload-section {
+  padding-bottom: 40px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  margin: 9px 0 4px;
+  font-size: 25px;
+}
+
+.section-heading p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.count {
+  color: #637169;
+  font-size: 13px;
+}
+
+.workload-card {
+  padding: 25px;
+  margin-bottom: 17px;
+  border: 1px solid #e5e9e6;
+  border-radius: 13px;
+  background: white;
+  box-shadow: 0 4px 18px rgba(20, 40, 30, 0.035);
+}
+
+.card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 23px;
+}
+
+.card-heading h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #35433c;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.form-grid input,
+.form-grid select {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 12px;
+  border: 1px solid #dce3de;
+  border-radius: 7px;
+  outline: none;
+  background: white;
+  color: #25332b;
+  font-size: 14px;
+}
+
+.form-grid input:focus,
+.form-grid select:focus {
+  border-color: #16815b;
+  box-shadow: 0 0 0 3px rgba(22, 129, 91, 0.1);
+}
+
+.add-button,
+.remove-button {
+  cursor: pointer;
+  border: 0;
+  font-weight: 650;
+}
+
+.add-button {
+  padding: 13px 17px;
+  border: 1px dashed #16815b;
+  border-radius: 8px;
+  color: #167b58;
+  background: #eff8f3;
+}
+
+.add-button:hover {
+  background: #e3f3e9;
+}
+
+.remove-button {
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: #b33d3d;
+  background: #fff1f1;
+}
+
+.privacy-note {
+  margin-top: 17px;
+  color: #87918b;
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .app {
+    padding: 0 17px 45px;
+  }
+
+  .intro {
+    padding: 45px 0 30px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workload-card {
+    padding: 18px;
+  }
+
+  .header-label {
+    font-size: 9px;
+  }
+}
