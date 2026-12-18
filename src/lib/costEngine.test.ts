@@ -20,3 +20,20 @@ describe('calculateMonthlyCost', () => {
     expect(result).toBe(320);
   });
 });
+
+it('returns zero cost when there are no requests', () => {
+  const workload = {
+    requests: 0,
+    inputTokens: 2000,
+    outputTokens: 500,
+  };
+
+  const pricing = {
+    inputPricePerMillion: 2,
+    outputPricePerMillion: 8,
+  };
+
+  const result = calculateMonthlyCost(workload, pricing);
+
+  expect(result).toBe(0);
+});
