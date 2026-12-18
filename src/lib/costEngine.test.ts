@@ -37,3 +37,37 @@ it('returns zero cost when there are no requests', () => {
 
   expect(result).toBe(0);
 });
+  // Test 3: Input-only cost
+it('calculates input-only cost correctly', () => {
+  const workload = {
+    requests: 10000,
+    inputTokens: 1000,
+    outputTokens: 0,
+  };
+
+  const pricing = {
+    inputPricePerMillion: 2,
+    outputPricePerMillion: 8,
+  };
+
+  const result = calculateMonthlyCost(workload, pricing);
+
+  expect(result).toBe(20);
+});
+// Test 4: Output-only cost
+it('calculates output-only cost correctly', () => {
+  const workload = {
+    requests: 10000,
+    inputTokens: 0,
+    outputTokens: 500,
+  };
+
+  const pricing = {
+    inputPricePerMillion: 2,
+    outputPricePerMillion: 8,
+  };
+
+  const result = calculateMonthlyCost(workload, pricing);
+
+  expect(result).toBe(40);
+});
