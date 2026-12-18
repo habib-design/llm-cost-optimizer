@@ -25,7 +25,7 @@ export const tiers: Record<string, [number, number, number, number, number, numb
   'gpt-oss-20b':          [1, 2, 1, 1, 1, 1],
 };
 
-type Request = CostWorkload & {
+export type Request = CostWorkload & {
   model: string;
   provider: string;
   taskType: string;
@@ -39,7 +39,7 @@ export function resolveModel(provider: string, value: string) {
     [m.id, m.apiModelId, m.name].some(alias => alias.toLowerCase() === key));
 }
 
-function estimate(w: Request, model: Model) {
+export function estimate(w: Request, model: Model) {
   // Base DeepSeek prices are off-peak. Peak rates are double.
   const factor = model.provider === 'DeepSeek' ? 1 + (w.peakShare ?? 100) / 100 : 1;
   return calculateMonthlyCost(w, model) * factor;
@@ -67,7 +67,7 @@ export function recommend(w: Request) {
   const best = options[0];
   const replacement = best && best.cost < currentCost - 1e-9 ? best : null;
   return {
-    currentCost, replacement, options: options.slice(0, 3),
+    current, currentCost, replacement, eligible: options, options: options.slice(0, 3),
     savings: replacement ? currentCost - replacement.cost : 0,
   };
 }

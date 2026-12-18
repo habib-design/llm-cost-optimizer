@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import './App.css';
 import { models } from './data/models';
-import { recommend, resolveModel } from './lib/recommend';
+import { optimize, type Report } from './lib/optimize';
+import { resolveModel } from './lib/recommend';
 
 type Workload = {
   id: string;
@@ -15,6 +16,7 @@ type Workload = {
   repeatedPrefix: number;
   batchEligible: number;
   peakShare?: number;
+  hitRate?: number;
 };
 
 const createWorkload = (): Workload => ({
@@ -33,27 +35,78 @@ const createWorkload = (): Workload => ({
 const providers = [...new Set(models.map(m => m.provider))];
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
 
-function Comparison({ workload }: { workload: Workload }) {
-  const result = recommend(workload);
-  if ('error' in result) return <p role="status">{result.error}</p>;
-  const { currentCost, replacement, savings, options } = result;
+const levels = ['Excluded', 'Basic', 'Standard', 'Frontier'];
+const tradeoffs = [
+  '', 'Check complex edge cases', 'Validate harder requests', 'Higher capability target, often higher cost',
+];
+
+function Comparison({ report }: { report: ReturnType<typeof optimize> }) {
+  if ('error' in report) return <p role="status">{report.error}</p>;
+  const { current, currentCost, model, optimized, savings, options, split, baseline } = report;
+  const change = current.id !== model.id;
   return (
     <section className="comparison" aria-label="Model comparison">
-      <span className="step-label">MONTHLY TEXT COST · 18 DEC 2026</span>
-      <h4 aria-live="polite">
-        {usd.format(currentCost)} today. {replacement
-          ? `Try ${replacement.model.provider} / ${replacement.model.name} to save ${usd.format(savings)} per month.`
-          : 'No cheaper model meets the selected quality requirement.'}
-      </h4>
-      <ol>
-        {options.map(({ model, cost, tier }) => (
-          <li key={model.id}>
-            <a href={model.pricingSource} target="_blank" rel="noreferrer">{model.provider} / {model.name}</a>
-            {' · '}{['', 'Basic', 'Standard', 'Frontier'][tier]} · {usd.format(cost)}
-          </li>
-        ))}
-      </ol>
-      <small>Ranked by cost for this task at your selected quality or higher. Lower tiers may struggle with harder examples. Test quality on your own data before switching. Prices exclude caching, batch and routing discounts. Gemini 3.8 Flash uses introductory pricing through Dec 31.</small>
+      <span className="step-label">MONTHLY ESTIMATE · USD</span>
+      <h4>{current.name} at {usd.format(currentCost)} → {report.routed ? 'route 30% to ' : ''}
+        {model.provider} / {model.name} at {usd.format(optimized)}</h4>
+      <p><strong>Save {usd.format(savings)} per month. </strong>
+        {!report.meetsFloor ? 'No lower-cost switch meets your quality floor. The current model also falls below it. Review the options below.'
+          : change ? 'This plan reduces the bill while meeting the estimated quality floor for your task.'
+          : 'Keep the current model under the selected cost and quality constraints.'}</p>
+      <details>
+        <summary>Compare models and routing</summary>
+        <p>Eligible single-model plans, including estimated discounts</p>
+        <ol>
+          {options.map(({ model: option, cost, tier }) => (
+            <li key={option.id}>
+              <a href={option.pricingSource} target="_blank" rel="noreferrer">{option.provider} / {option.name}</a>
+              {' · '}{levels[tier]} · {usd.format(cost)} · {tradeoffs[tier]}
+            </li>
+          ))}
+        </ol>
+        <p>{split
+          ? `Routing 30% to ${split.model.name} and keeping the rest on ${current.name} costs ${usd.format(split.cost)}. This saves ${usd.format(currentCost - split.cost)} against the original bill. Keeping all traffic on ${current.name} with discounts costs ${usd.format(baseline.cost)}.`
+          : 'No cheaper eligible small model for a 30% routing trial at this volume and quality.'}</p>
+        <small>We compare routing with a full switch and count only one. A 30% pilot leaves most requests on your current model while you check easier cases. Validate quality on your own examples.</small>
+      </details>
+    </section>
+  );
+}
+
+const labels = {
+  switch: 'Model switch', routing: 'Routing', batch: 'Batch processing',
+  caching: 'Prompt caching', commitment: 'Meterline commitment',
+};
+
+function Summary({ reports }: { reports: Report[] }) {
+  const current = reports.reduce((sum, row) => sum + row.currentCost, 0);
+  const monthly = reports.reduce((sum, row) => sum + row.optimized, 0);
+  const saved = Math.max(0, current - monthly);
+  const keys = Object.keys(labels) as Array<keyof typeof labels>;
+  const amounts = keys.map(key => reports.reduce((sum, row) => sum + row.levers[key], 0));
+  const peak = Math.max(.000001, ...amounts);
+  return (
+    <section className="results" aria-labelledby="result-title">
+      <span className="step-label">STEP 02 · ALL WORKLOADS</span>
+      <h2 id="result-title">Your savings estimate</h2>
+      <div className="totals" aria-live="polite">
+        <div>Current / month<strong>{usd.format(current)}</strong></div>
+        <div>Optimized / month<strong>{usd.format(monthly)}</strong></div>
+        <div>Monthly savings<strong>{usd.format(saved)}</strong></div>
+        <div>Annual savings<strong>{usd.format(saved * 12)}</strong></div>
+      </div>
+      <h3>Where the monthly savings come from</h3>
+      {keys.map((key, i) => (
+        <div key={key} className="lever">
+          <span>{labels[key]}</span>
+          <div aria-hidden="true"><div style={{ width: (amounts[i] / peak * 100) + '%' }} /></div>
+          <b>{usd.format(amounts[i])}</b>
+        </div>
+      ))}
+      <p>We choose one model plan, separate delayed requests for batch pricing, then cache eligible online prefixes. Meterline’s assumed 20% discount applies only to remaining list-price tokens.</p>
+      <small>Annual savings use 12 identical months at December 18 rates. Gemini 3.8 Flash introductory pricing ends December 31. Cache hits and quality tiers are estimates.</small>
+      {saved > 1000 && <p className="action"><strong>Review your savings with Meterline</strong><br />Discuss a pilot before committing capacity. Confirm quality and actual traffic first.</p>}
+      {saved < 50 && <p className="action"><strong>Limited savings at this volume</strong><br />A switch may cost more in engineering time than it saves. Consider watching provider prices.</p>}
     </section>
   );
 }
@@ -98,6 +151,9 @@ function App() {
       current.length > 1 ? current.filter((item) => item.id !== id) : current
     );
   }
+
+  const reports = workloads.map(optimize);
+  const ready = reports.filter((row): row is Report => !('error' in row));
 
   return (
     <main className="app">
@@ -299,8 +355,14 @@ function App() {
                   onChange={e => updateWorkload(workload.id, 'peakShare', Number(e.target.value))} />
                 <small>Defaults to peak pricing. Use 0 for off-peak only.</small>
               </label>
+              <label>
+                Estimated cache hit rate (%)
+                <input type="number" min="0" max="100" value={workload.hitRate ?? 80}
+                  onChange={e => updateWorkload(workload.id, 'hitRate', Number(e.target.value))} />
+                <small>Assume 80% of repeat requests reuse the prefix. Set 0 to disable.</small>
+              </label>
             </div>
-            <Comparison workload={workload} />
+            <Comparison report={reports[index]} />
           </article>
         ))}
 
@@ -312,6 +374,9 @@ function App() {
           Your workload information is saved in this browser.
         </p>
       </section>
+      {ready.length > 0 && ready.length === reports.length
+        ? <Summary reports={ready} />
+        : <p role="status">Complete each workload to see combined savings.</p>}
     </main>
   );
 }
