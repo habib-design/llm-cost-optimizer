@@ -22,7 +22,7 @@ export const models: Model[] = [
     inputPricePerMillion: 8,
     outputPricePerMillion: 40,
     pricingSource: 'https://developers.openai.com/api/docs/pricing',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
   {
     id: 'gpt-6.1-terra',
@@ -33,7 +33,7 @@ export const models: Model[] = [
     inputPricePerMillion: 1,
     outputPricePerMillion: 5,
     pricingSource: 'https://developers.openai.com/api/docs/pricing',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
   {
     id: 'gpt-6-luna',
@@ -44,7 +44,7 @@ export const models: Model[] = [
     inputPricePerMillion: 0.1,
     outputPricePerMillion: 0.5,
     pricingSource: 'https://developers.openai.com/api/docs/pricing',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
 
   // ANTHROPIC
@@ -57,7 +57,7 @@ export const models: Model[] = [
     inputPricePerMillion: 4,
     outputPricePerMillion: 20,
     pricingSource: 'https://platform.claude.com/docs/en/about-claude/pricing',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
   {
     id: 'claude-sonnet-5-5',
@@ -68,7 +68,7 @@ export const models: Model[] = [
     inputPricePerMillion: 2,
     outputPricePerMillion: 10,
     pricingSource: 'https://platform.claude.com/docs/en/about-claude/pricing',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
   {
     id: 'claude-haiku-5-5',
@@ -79,20 +79,20 @@ export const models: Model[] = [
     inputPricePerMillion: 0.1,
     outputPricePerMillion: 0.5,
     pricingSource: 'https://platform.claude.com/docs/en/about-claude/pricing',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
 
   // GOOGLE GEMINI
   {
     id: 'gemini-3-1-pro-preview',
     apiModelId: 'gemini-3.1-pro-preview',
-    name: 'Gemini 3.1 Pro',
+    name: 'Gemini 3.1 Pro Preview',
     provider: 'Google',
     tier: 'flagship',
     inputPricePerMillion: 2,
     outputPricePerMillion: 12,
     pricingSource: 'https://cloud.google.com/model-garden/pricing',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
   {
     id: 'gemini-3-8-flash',
@@ -103,7 +103,7 @@ export const models: Model[] = [
     inputPricePerMillion: 0.75,
     outputPricePerMillion: 3.75,
     pricingSource: 'https://cloud.google.com/model-garden/pricing',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
   {
     id: 'gemini-3-1-flash-lite',
@@ -114,42 +114,42 @@ export const models: Model[] = [
     inputPricePerMillion: 0.25,
     outputPricePerMillion: 1.5,
     pricingSource: 'https://cloud.google.com/model-garden/pricing',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
 
   // MISTRAL
   {
     id: 'mistral-large-4',
-    apiModelId: 'mistral-large-4',
+    apiModelId: 'mistral-large',
     name: 'Mistral Large 4',
     provider: 'Mistral',
     tier: 'flagship',
     inputPricePerMillion: 0.7,
     outputPricePerMillion: 2.1,
     pricingSource: 'https://docs.mistral.ai/inference/pricing',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
   {
     id: 'mistral-small-4',
-    apiModelId: 'mistral-small-4',
+    apiModelId: 'mistral-small-2603',
     name: 'Mistral Small 4',
     provider: 'Mistral',
     tier: 'mid-tier',
     inputPricePerMillion: 0.15,
     outputPricePerMillion: 0.6,
     pricingSource: 'https://docs.mistral.ai/inference/pricing',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
   {
     id: 'ministral-3-3b',
-    apiModelId: 'ministral-3-3b',
+    apiModelId: 'ministral-3b-2512',
     name: 'Ministral 3 3B',
     provider: 'Mistral',
     tier: 'smallest',
     inputPricePerMillion: 0.1,
     outputPricePerMillion: 0.1,
     pricingSource: 'https://docs.mistral.ai/inference/pricing',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
 
   // DEEPSEEK
@@ -162,7 +162,7 @@ export const models: Model[] = [
     inputPricePerMillion: 0.66,
     outputPricePerMillion: 1.98,
     pricingSource: 'https://api-docs.deepseek.com/quick_start/pricing/',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
   {
     id: 'deepseek-flash',
@@ -173,7 +173,7 @@ export const models: Model[] = [
     inputPricePerMillion: 0.15,
     outputPricePerMillion: 0.6,
     pricingSource: 'https://api-docs.deepseek.com/quick_start/pricing/',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
 
   // GROQ - HOSTED OPEN-WEIGHT MODELS
@@ -186,18 +186,18 @@ export const models: Model[] = [
     inputPricePerMillion: 0.33,
     outputPricePerMillion: 0.71,
     pricingSource: 'https://console.groq.com/docs/models',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
   {
     id: 'qwen-3-8-27b',
     apiModelId: 'qwen/qwen3.8-27b',
-    name: 'Qwen 3.8 27B',
+    name: 'Qwen 3.8 27B (preview)',
     provider: 'Groq',
     tier: 'mid-tier',
     inputPricePerMillion: 0.8,
     outputPricePerMillion: 4,
     pricingSource: 'https://console.groq.com/docs/models',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
   {
     id: 'gpt-oss-20b',
@@ -208,6 +208,6 @@ export const models: Model[] = [
     inputPricePerMillion: 0.17,
     outputPricePerMillion: 0.36,
     pricingSource: 'https://console.groq.com/docs/models',
-    pricingCheckedAt: '2026-12-16',
+    pricingCheckedAt: '2026-12-18',
   },
 ];

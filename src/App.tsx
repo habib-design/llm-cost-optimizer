@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import './App.css';
+import { models } from './data/models';
+import { recommend, resolveModel } from './lib/recommend';
 
 type Workload = {
   id: string;
@@ -12,6 +14,7 @@ type Workload = {
   quality: string;
   repeatedPrefix: number;
   batchEligible: number;
+  peakShare?: number;
 };
 
 const createWorkload = (): Workload => ({
@@ -27,21 +30,44 @@ const createWorkload = (): Workload => ({
   batchEligible: 20,
 });
 
-const providers = [
-  'OpenAI',
-  'Anthropic',
-  'Google Gemini',
-  'Mistral',
-  'DeepSeek',
-  'Groq',
-  'Together AI',
-];
+const providers = [...new Set(models.map(m => m.provider))];
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
+
+function Comparison({ workload }: { workload: Workload }) {
+  const result = recommend(workload);
+  if ('error' in result) return <p role="status">{result.error}</p>;
+  const { currentCost, replacement, savings, options } = result;
+  return (
+    <section className="comparison" aria-label="Model comparison">
+      <span className="step-label">MONTHLY TEXT COST · 18 DEC 2026</span>
+      <h4 aria-live="polite">
+        {usd.format(currentCost)} today. {replacement
+          ? `Try ${replacement.model.provider} / ${replacement.model.name} to save ${usd.format(savings)} per month.`
+          : 'No cheaper model meets the selected quality requirement.'}
+      </h4>
+      <ol>
+        {options.map(({ model, cost, tier }) => (
+          <li key={model.id}>
+            <a href={model.pricingSource} target="_blank" rel="noreferrer">{model.provider} / {model.name}</a>
+            {' · '}{['', 'Basic', 'Standard', 'Frontier'][tier]} · {usd.format(cost)}
+          </li>
+        ))}
+      </ol>
+      <small>Ranked by cost for this task at your selected quality or higher. Lower tiers may struggle with harder examples. Test quality on your own data before switching. Prices exclude caching, batch and routing discounts. Gemini 3.8 Flash uses introductory pricing through Dec 31.</small>
+    </section>
+  );
+}
 
 function App() {
   const [workloads, setWorkloads] = useState<Workload[]>(() => {
     try {
       const saved = localStorage.getItem('llm-workloads');
-      return saved ? JSON.parse(saved) : [createWorkload()];
+      const rows: Workload[] = saved ? JSON.parse(saved) : [];
+      if (!Array.isArray(rows) || !rows.length) return [createWorkload()];
+      return rows.map(row => ({
+        ...row,
+        provider: row.provider === 'Google Gemini' ? 'Google' : row.provider,
+      }));
     } catch {
       return [createWorkload()];
     }
@@ -58,7 +84,7 @@ function App() {
   ) {
     setWorkloads((current) =>
       current.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item
+        item.id === id ? { ...item, [field]: value, ...(field === 'provider' ? { model: '' } : {}) } : item
       )
     );
   }
@@ -130,6 +156,7 @@ function App() {
                     updateWorkload(workload.id, 'provider', e.target.value)
                   }
                 >
+                  {!providers.includes(workload.provider) && <option value={workload.provider}>{workload.provider} (unlisted)</option>}
                   {providers.map((provider) => (
                     <option key={provider} value={provider}>
                       {provider}
@@ -140,14 +167,16 @@ function App() {
 
               <label>
                 Current model
-                <input
-                  value={workload.model}
-                  onChange={(e) =>
-                    updateWorkload(workload.id, 'model', e.target.value)
-                  }
-                  placeholder="e.g. gpt-4.1"
+                <select
+                  value={resolveModel(workload.provider, workload.model)?.id ?? ''}
+                  onChange={e => updateWorkload(workload.id, 'model', e.target.value)}
                   required
-                />
+                >
+                  <option value="">{workload.model ? 'Unlisted model — select a model' : 'Select a model'}</option>
+                  {models.filter(m => m.provider === workload.provider).map(m => (
+                    <option key={m.id} value={m.id}>{m.name}</option>
+                  ))}
+                </select>
               </label>
 
               <label>
@@ -264,7 +293,14 @@ function App() {
                   }
                 />
               </label>
+              <label>
+                DeepSeek peak traffic (%) for comparison
+                <input type="number" min="0" max="100" value={workload.peakShare ?? 100}
+                  onChange={e => updateWorkload(workload.id, 'peakShare', Number(e.target.value))} />
+                <small>Defaults to peak pricing. Use 0 for off-peak only.</small>
+              </label>
             </div>
+            <Comparison workload={workload} />
           </article>
         ))}
 
