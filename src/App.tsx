@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import './App.css';
+import { parseIntake } from './lib/intake';
 import { models } from './data/models';
 import { optimize, type Report } from './lib/optimize';
 import { resolveModel } from './lib/recommend';
@@ -17,6 +18,7 @@ type Workload = {
   batchEligible: number;
   peakShare?: number;
   hitRate?: number;
+  inferred?: string[];
 };
 
 const createWorkload = (): Workload => ({
@@ -126,9 +128,46 @@ function App() {
     }
   });
 
+  const [description, setDescription] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [previous, setPrevious] = useState<Workload[] | null>(null);
+  const reviewing = previous !== null;
+
+  async function extract() {
+    setBusy(true);
+    setMessage('');
+    try {
+      const response = await fetch('/api/intake', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ description }), signal: AbortSignal.timeout(18000),
+      });
+      if (!response.ok) {
+        setMessage(response.status === 429
+          ? 'Daily limit reached. Please use the manual form below.'
+          : 'AI is unavailable. Please use the manual form below.');
+        return;
+      }
+      const lines = parseIntake(await response.json());
+      setPrevious(workloads);
+      setWorkloads(lines.map(line => ({ ...line, id: crypto.randomUUID() })));
+    } catch {
+      setMessage('Could not read a valid workload. Your entries are safe. Use the manual form below.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function finishReview(accept: boolean) {
+    if (!previous) return;
+    setWorkloads(accept ? workloads.map(line => ({ ...line, inferred: undefined })) : previous);
+    setPrevious(null);
+  }
+
   useEffect(() => {
+    if (reviewing) return;
     localStorage.setItem('llm-workloads', JSON.stringify(workloads));
-  }, [workloads]);
+  }, [workloads, reviewing]);
 
   function updateWorkload<K extends keyof Workload>(
     id: string,
@@ -152,7 +191,7 @@ function App() {
     );
   }
 
-  const reports = workloads.map(optimize);
+  const reports = reviewing ? [] : workloads.map(optimize);
   const ready = reports.filter((row): row is Report => !('error' in row));
 
   return (
@@ -178,7 +217,20 @@ function App() {
         </p>
       </section>
 
-      <section className="workload-section">
+      <section className="intake" aria-label="Describe workloads">
+        <label htmlFor="description">Describe your AI usage</label>
+        <p>Optional. This sends your description to Groq. Leave out customer data and secrets.</p>
+        <textarea id="description" rows={3} maxLength={1500}
+          value={description} disabled={busy || reviewing}
+          placeholder="We use GPT-6 Luna for 40k support chats each month and Claude Haiku 5.5 to classify 200k tickets overnight."
+          onChange={e => setDescription(e.target.value)} />
+        {!reviewing && <button type="button" className="add-button" onClick={extract}
+          disabled={busy || !description.trim()}>{busy ? 'Reading…' : 'Fill in workloads'}</button>}
+        <span role="status">{message}</span>
+        {reviewing && <p>Review the suggestions below. Confirming replaces your saved workloads. Cancel to restore your previous entries. Peak traffic and cache hit rates use adjustable defaults.</p>}
+      </section>
+
+      <fieldset className="workload-section" disabled={busy}>
         <div className="section-heading">
           <div>
             <span className="step-label">STEP 01</span>
@@ -203,6 +255,10 @@ function App() {
               )}
             </div>
 
+            {reviewing && workload.inferred && <p className="inferred">
+              {workload.inferred.length ? 'Inferred or missing fields to check: ' + workload.inferred.map(field =>
+                field.replace(/([A-Z])/g, ' $1').toLowerCase()).join(', ') : 'Check all extracted values.'}
+            </p>}
             <div className="form-grid">
               <label>
                 Provider
@@ -212,7 +268,7 @@ function App() {
                     updateWorkload(workload.id, 'provider', e.target.value)
                   }
                 >
-                  {!providers.includes(workload.provider) && <option value={workload.provider}>{workload.provider} (unlisted)</option>}
+                  {!providers.includes(workload.provider) && <option value={workload.provider}>{workload.provider || 'Select provider'}</option>}
                   {providers.map((provider) => (
                     <option key={provider} value={provider}>
                       {provider}
@@ -362,7 +418,7 @@ function App() {
                 <small>Assume 80% of repeat requests reuse the prefix. Set 0 to disable.</small>
               </label>
             </div>
-            <Comparison report={reports[index]} />
+            {!reviewing && <Comparison report={reports[index]} />}
           </article>
         ))}
 
@@ -370,13 +426,22 @@ function App() {
           + Add another workload
         </button>
 
+        {reviewing && <div className="review">
+          <button type="button" className="add-button" disabled={workloads.some(w =>
+            !resolveModel(w.provider, w.model) || !Number.isSafeInteger(w.requests) || w.requests < 1 ||
+            w.inputTokens < 0 || w.inputTokens > 100000 || w.outputTokens < 0 || w.outputTokens > 16384 ||
+            [w.repeatedPrefix, w.batchEligible, w.peakShare ?? 100, w.hitRate ?? 80].some(n => n < 0 || n > 100))}
+            onClick={() => finishReview(true)}>Confirm and calculate</button>
+          <button type="button" className="remove-button" onClick={() => finishReview(false)}>Cancel review</button>
+          <small>Select a model and enter positive monthly requests for each workload.</small>
+        </div>}
         <p className="privacy-note">
-          Your workload information is saved in this browser.
+          Only confirmed or manually entered workloads are saved in this browser.
         </p>
-      </section>
-      {ready.length > 0 && ready.length === reports.length
+      </fieldset>
+      {!reviewing && (ready.length > 0 && ready.length === reports.length
         ? <Summary reports={ready} />
-        : <p role="status">Complete each workload to see combined savings.</p>}
+        : <p role="status">Complete each workload to see combined savings.</p>)}
     </main>
   );
 }

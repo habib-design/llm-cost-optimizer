@@ -37,3 +37,11 @@
 **Stuck on:** Vitest initially reported that no test suite was found because the calculation was checked using console statements and a manual conditional. Converted it into a proper automated test using Vitest assertions.
 
 **Tomorrow:** Expand automated test coverage, verify official model pricing, and implement optimization strategies.
+
+## Day 4 — 2026-12-18
+
+**Hours worked:** [Enter your actual approximate hours before committing]
+**Shipped today:** Added input-only and output-only tests, checked model pricing, connected the model selector and implemented a savings dashboard. All 18 optimization and pricing tests passed locally. A separate AI-assisted draft adds intake review, schema checks and CI. Live integration is still pending.
+**Learned:** A full model switch and partial routing are alternative plans. Adding their savings together would overstate the result.
+**Stuck on:** A nested Vitest test was missed. Separating the tests fixed discovery. Vite also detected an existing server on port 5173 when I tried to start another one.
+**Tomorrow:** Verify AI intake with a live provider and database limits, then work on saving reports, email and sharing.

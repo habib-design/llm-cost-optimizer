@@ -29,4 +29,16 @@ Install the locked dependencies with `npm ci`. Run `npm test` for the full suite
 7. Reconcile each bill across 17 models, three batch shares and three request volumes.
 8. Preserve online traffic when cache reuse beats batch pricing.
 
-The two required AI output validation tests remain pending until intake is implemented.
+## src/lib/intake.test.ts
+
+1. Preserve multiple lines and mark defaults.
+2. Require manual selection when a model or volume is missing.
+3. Reject incorrect types, unsupported fields, invented prices and invalid ranges.
+4. Reject empty, incomplete and oversized replies.
+
+## tests/intake-api.test.ts
+
+1. Ensure a refused reservation prevents the provider call.
+2. Fail safely on invalid provider data.
+
+The endpoint tests use simulated responses. Live database and provider checks are separate.
