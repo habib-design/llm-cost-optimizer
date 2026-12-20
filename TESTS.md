@@ -8,6 +8,7 @@ Install the locked dependencies with `npm ci`. Run `npm test` for the full suite
 2. Zero requests produce zero cost.
 3. Input-only traffic produces $20.
 4. Output-only traffic produces $40.
+5. Fractional cents survive until display rounding.
 
 ## src/lib/recommend.test.ts
 
@@ -42,3 +43,16 @@ Install the locked dependencies with `npm ci`. Run `npm test` for the full suite
 2. Fail safely on invalid provider data.
 
 The endpoint tests use simulated responses. Live database and provider checks are separate.
+
+## tests/report.test.ts
+
+Eight tests cover server-side recalculation and privacy, invalid workloads, social metadata, PNG dimensions, invalid email, quota rejection, email acceptance and email failure. Provider calls are mocked. Verify live delivery using your own address.
+
+## Reports deployment and checks
+
+1. Apply supabase/reports.sql after supabase/intake.sql in the Meterline project. Keep the four intake environment variables.
+2. Configure an authorized sender for transactional emails in Brevo. Set BREVO_API_KEY (API key, not SMTP password) and REPORT_FROM (verified email address only) as server variables in Vercel Production. Redeploy after changes. Never prefix these secrets with VITE_.
+3. The canonical report origin in api/report.ts is https://llm-cost-optimizer-steel.vercel.app. Update it and the corresponding test if the site moves.
+4. Create an estimate, generate a public link, open it in a private window and check the numbers. Append /card.png to the link and verify the savings image. No email is needed to share.
+5. Use your own email to request a report. Verify inbox delivery, the private leads row and absence of personal information in the report and its source. A provider acknowledgement alone does not prove delivery. A failed send can still leave a saved lead. Call requests and alert subscriptions record opt-ins for follow-up.
+6. Daily UTC limits are 20 links per IP and 500 total, plus 5 email requests per IP, 3 per recipient and 80 total. Each reservation and insert is atomic. The public view fetches one unguessable UUID. Keep the URL private if traffic volumes are sensitive. Rows persist until deleted by the operator.

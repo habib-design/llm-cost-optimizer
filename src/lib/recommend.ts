@@ -1,5 +1,5 @@
-import { models, type Model } from '../data/models';
-import { calculateMonthlyCost, type CostWorkload } from './costEngine';
+import { models, type Model } from '../data/models.ts';
+import { calculateMonthlyCost, type CostWorkload } from './costEngine.ts';
 
 export const tasks = ['chat', 'classification', 'summarisation', 'code', 'rag', 'agentic'] as const;
 

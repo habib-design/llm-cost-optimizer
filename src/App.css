@@ -273,3 +273,10 @@ fieldset.workload-section { border: 0; margin: 0; padding: 0 0 30px; min-width: 
 .review { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
 .inferred { padding: 12px; background: #fff4d9; color: #654409; border-radius: 8px; }
 button:disabled { opacity: .65; cursor: default; }
+.sharing {margin-top:20px}
+.sharing summary {margin:20px 0;cursor:pointer;font-weight:700}
+.sharing summary,.sharing a {color:#125e42}
+.sharing .interest {display:flex;align-items:center;gap:10px;margin-top:16px}
+.sharing .interest input {width:18px;height:18px}
+.sharing [role=status]:empty {display:none}
+.sharing a {display:block;margin-bottom:12px}

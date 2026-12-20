@@ -1,3 +1,4 @@
+import { Share } from './Share';
 import { useEffect, useState } from 'react';
 import './App.css';
 import { parseIntake } from './lib/intake';
@@ -440,7 +441,7 @@ function App() {
         </p>
       </fieldset>
       {!reviewing && (ready.length > 0 && ready.length === reports.length
-        ? <Summary reports={ready} />
+        ? <><Summary reports={ready} /><Share key={JSON.stringify(workloads)} workloads={workloads} saved={ready.reduce((s,r)=>s+r.savings,0)} /></>
         : <p role="status">Complete each workload to see combined savings.</p>)}
     </main>
   );

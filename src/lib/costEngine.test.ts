@@ -71,3 +71,8 @@ it('calculates output-only cost correctly', () => {
 
   expect(result).toBe(40);
 });
+
+it('keeps fractional cents until display', () => {
+  expect(calculateMonthlyCost({requests:1,inputTokens:1,outputTokens:1},
+    {inputPricePerMillion:2,outputPricePerMillion:8})).toBeCloseTo(0.00001,10);
+});

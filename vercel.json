@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/reports/:id/card.png", "destination": "/api/report?id=:id&card=1" },
+    { "source": "/reports/:id", "destination": "/api/report?id=:id" }
+  ]
+}

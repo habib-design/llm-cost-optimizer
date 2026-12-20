@@ -1,5 +1,5 @@
-import type { Model } from '../data/models';
-import { estimate, recommend, tasks, tiers, type Request } from './recommend';
+import type { Model } from '../data/models.ts';
+import { estimate, recommend, tasks, tiers, type Request } from './recommend.ts';
 
 export type Usage = Request & {
   repeatedPrefix: number;

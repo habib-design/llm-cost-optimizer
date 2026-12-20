@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "api/intake.ts", "tests/intake-api.test.ts", "src/lib/intake.ts", "src/data/models.ts"]
+  "include": ["vite.config.ts", "api/*.ts", "tests/*.ts", "src/lib/intake.ts", "src/data/models.ts"]
 }
