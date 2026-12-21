@@ -46,7 +46,16 @@ The endpoint tests use simulated responses. Live database and provider checks ar
 
 ## tests/report.test.ts
 
-Eight tests cover server-side recalculation and privacy, invalid workloads, social metadata, PNG dimensions, invalid email, quota rejection, email acceptance and email failure. Provider calls are mocked. Verify live delivery using your own address.
+Run this file with `npm test -- tests/report.test.ts`. The database and email responses are mocked.
+
+1. Recalculate savings on the server and exclude arbitrary fields from the snapshot.
+2. Reject more than 20 workloads or a negative request count.
+3. Check the public HTML for the savings figure, Open Graph image URL and large Twitter card.
+4. Check that the PNG is 1,200 pixels wide and 630 pixels high.
+5. Reject an invalid email with HTTP 400 before contacting storage.
+6. Return HTTP 429 after a refused reservation and skip the email call.
+7. Keep company details out of the public payload and include the report link in the email.
+8. Return the saved URL even when the email provider declines the request.
 
 ## Reports deployment and checks
 
