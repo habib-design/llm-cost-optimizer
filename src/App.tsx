@@ -70,7 +70,8 @@ function Comparison({ report }: { report: ReturnType<typeof optimize> }) {
         <p>{split
           ? `Routing 30% to ${split.model.name} and keeping the rest on ${current.name} costs ${usd.format(split.cost)}. This saves ${usd.format(currentCost - split.cost)} against the original bill. Keeping all traffic on ${current.name} with discounts costs ${usd.format(baseline.cost)}.`
           : 'No cheaper eligible small model for a 30% routing trial at this volume and quality.'}</p>
-        <small>We compare routing with a full switch and count only one. A 30% pilot leaves most requests on your current model while you check easier cases. Validate quality on your own examples.</small>
+        <small>We compare routing with a full switch and count only one. A 30% pilot leaves most requests on your current model while you check easier cases.</small>
+        <small><strong>Before switching</strong> · Run the same task on both models. Compare accuracy against your benchmark, total response time and how often you need to repeat context.</small>
       </details>
     </section>
   );
@@ -236,7 +237,7 @@ function App() {
           <div>
             <span className="step-label">STEP 01</span>
             <h2>Your workloads</h2>
-            <p>Tell us how your application currently uses LLMs.</p>
+            <p>Enter metered API usage only. Leave out fixed subscriptions and seat fees.</p>
           </div>
           <span className="count">{workloads.length} workload(s)</span>
         </div>
@@ -306,6 +307,7 @@ function App() {
                     )
                   }
                 />
+                <small>Count each API call. One debugging request and two follow-ups count as three.</small>
               </label>
 
               <label>
@@ -405,6 +407,7 @@ function App() {
                     )
                   }
                 />
+                <small>Count only work that can wait up to 24 hours, such as overnight analysis. Exclude live chats and interactive agent steps.</small>
               </label>
               <label>
                 DeepSeek peak traffic (%) for comparison
